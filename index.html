@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITCON 編年史 — 2005–2026</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--card:#12121c;--border:#1a1a2e;
+  --text:#e0e0e0;--muted:#888;--dim:#555;--faint:#333;
+  --mono:'JetBrains Mono','SF Mono','Fira Code',monospace;
+  --sans:'Noto Sans TC','Helvetica Neue',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);line-height:1.6;min-height:100vh;overflow-x:hidden}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(0,255,136,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.03) 1px,transparent 1px);background-size:40px 40px}
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,255,136,.15);padding:20px 24px}
+.header-inner{max-width:1200px;margin:0 auto}
+.title-row{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(135deg,#00ff88,#00ccff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{font-size:12px;color:#666;letter-spacing:.08em}
+.filters{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.filters button{padding:4px 12px;font-size:11px;border-radius:3px;border:1px solid var(--faint);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;font-family:var(--mono);white-space:nowrap}
+.filters button:hover{border-color:#555;color:#bbb}
+.filters button.active{border-color:#00ff88;background:rgba(0,255,136,.12);color:#00ff88}
+main{max-width:1200px;margin:0 auto;padding:40px 24px 80px;position:relative;z-index:1}
+.era-divider{display:flex;align-items:center;gap:16px;margin:56px 0 32px}
+.era-divider.first{margin-top:0}
+.era-label{font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:600;padding:4px 10px;border-radius:2px;white-space:nowrap}
+.era-line{flex:1;height:1px}
+
+/* Year block - new card layout */
+.year-block{margin-bottom:24px;border:1px solid #1a1a2e;border-radius:8px;overflow:hidden;transition:border-color .3s;cursor:pointer}
+.year-block:hover{border-color:#333}
+.year-block.open{border-color:rgba(255,255,255,.1)}
+
+.year-header{display:flex;align-items:stretch;min-height:90px}
+
+/* Poster / Visual card */
+.year-poster{width:160px;flex-shrink:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.year-poster svg{width:100%;height:100%;display:block}
+.poster-year{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32px;font-weight:700;color:rgba(255,255,255,.9);text-shadow:0 2px 12px rgba(0,0,0,.6);letter-spacing:-.02em;pointer-events:none}
+
+/* Year info */
+.year-info{flex:1;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.year-info-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.year-label{font-size:20px;font-weight:700;transition:color .2s}
+.theme-label{font-size:13px;font-weight:600;color:#ccc}
+.year-meta{font-size:11px;color:var(--dim);margin-top:4px}
+.milestone-badge{font-size:11px;display:flex;align-items:center;gap:6px;margin-top:6px}
+.milestone-diamond{display:inline-block;width:6px;height:6px;border-radius:1px;transform:rotate(45deg)}
+.event-count-badge{font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid #2a2a3e;color:#777;margin-left:auto;white-space:nowrap}
+
+/* Expanded content */
+.year-body{max-height:0;overflow:hidden;transition:max-height .5s ease}
+.year-block.open .year-body{max-height:5000px}
+.year-body-inner{padding:0 20px 20px}
+
+/* Official link bar */
+.official-links{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.official-links a{font-size:10px;padding:3px 10px;border-radius:3px;border:1px solid #2a2a3e;color:#888;text-decoration:none;font-family:var(--mono);transition:all .2s}
+.official-links a:hover{border-color:#555;color:#ccc}
+
+/* Events */
+.event-item{padding:12px 14px;margin-bottom:8px;border-radius:4px;background:rgba(255,255,255,.03);border-left:3px solid rgba(255,255,255,.15)}
+.event-name{font-size:13px;font-weight:600;color:#ddd;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.event-type-tag{font-size:10px;color:#666;font-weight:400;padding:1px 6px;border:1px solid var(--faint);border-radius:2px}
+.event-desc{margin-top:6px;font-size:12.5px;color:#999;line-height:1.8;font-family:var(--sans)}
+.event-details{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.detail-chip{font-size:10px;padding:2px 8px;border-radius:2px;border:1px solid #2a2a3e;color:#777;font-family:var(--mono)}
+.detail-chip .label{color:#555;margin-right:4px}
+.highlight-box{margin-top:10px;padding:10px 12px;border-radius:4px;background:rgba(255,255,255,.02);border:1px dashed #2a2a3e;font-size:11.5px;color:#888;line-height:1.7;font-family:var(--sans)}
+.highlight-box strong{color:#bbb;font-weight:600}
+
+footer{border-top:1px solid var(--border);padding:24px;background:rgba(10,10,15,.95);position:relative;z-index:1}
+.stats{max-width:1200px;margin:0 auto;display:flex;gap:40px;flex-wrap:wrap;justify-content:center}
+.stat-num{font-size:24px;font-weight:700;text-align:center;background:linear-gradient(135deg,#00ff88,#00ccff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:11px;color:#666;letter-spacing:.05em;text-align:center}
+.footer-hint{text-align:center;margin-top:16px;font-size:11px;color:#444}
+
+@media(max-width:640px){
+  header{padding:14px 12px}
+  h1{font-size:20px}
+  main{padding:24px 10px 60px}
+  .year-poster{width:80px}
+  .poster-year{font-size:20px}
+  .year-info{padding:10px 12px}
+  .year-label{font-size:16px}
+  .theme-label{font-size:12px}
+  .year-body-inner{padding:0 12px 16px}
+  .stats{gap:24px}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<header>
+  <div class="header-inner">
+    <div class="title-row">
+      <h1>HITCON 編年史</h1>
+      <span class="subtitle">2005 — 2026 · 台灣駭客年會的二十年</span>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+</header>
+<main id="timeline"></main>
+<footer>
+  <div class="stats">
+    <div><div class="stat-num">21+</div><div class="stat-label">年歷史</div></div>
+    <div><div class="stat-num">80+</div><div class="stat-label">場活動</div></div>
+    <div><div class="stat-num">7</div><div class="stat-label">活動品牌線</div></div>
+    <div><div class="stat-num">1000+</div><div class="stat-label">位年度與會者</div></div>
+  </div>
+  <div class="footer-hint">點擊任一年份展開詳細活動與官方連結 · 海報圖可替換為各屆主視覺</div>
+</footer>
+
+<script>
+const DATA=[
+  {year:2005,era:"起源",theme:"首屆台灣駭客年會誕生",color:"#00ff88",milestone:"台灣駭客文化正式浮上檯面",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2005/"}],
+   events:[
+    {name:"HITCON 2005",type:"conference",
+     desc:"由 CHROOT Security Group 發起人 Tim Hsu 與 newbug 等人於 2004 年成立的純技術讀書會催生。在台灣科技大學舉辦首屆年會，打破駭客技術只能「地下交流」的長期禁忌。同時舉辦首屆 Wargame 競賽，讓參與者在模擬攻防環境中實戰學習。",
+     details:[{l:"主辦",v:"CHROOT Security Group"},{l:"贊助",v:"Microsoft、異術科技、ECCouncil"},{l:"場地",v:"國立台灣科技大學"},{l:"活動",v:"Wargame 攻防競賽"}],
+     highlight:"CHROOT 是 2004 年成立的非營利資安讀書會，成員來自不同領域但對駭客技術有共同熱情。HITCON 的名稱 Hacks In Taiwan 正式確立了台灣駭客社群的集體身份。"}
+  ]},
+  {year:2006,era:"起源",theme:"Security Ecosystem",color:"#00ff88",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2006/"}],
+   events:[
+    {name:"HITCON 2006",type:"conference",
+     desc:"第二屆年會從創新角度探討 Security Ecosystem，分析資安圈現狀及未來發展。延續 Wargame 競賽傳統，鼓勵技術交流並提升國人對網路安全的重視程度。",
+     details:[{l:"主辦",v:"CHROOT Security Group"},{l:"主題",v:"Security Ecosystem"}]}
+  ]},
+  {year:2007,era:"起源",theme:"跨組織合作元年",color:"#00ff88",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2007/"}],
+   events:[
+    {name:"HITCON 2007",type:"conference",
+     desc:"首次跨組織合辦，由 CHROOT、TWISC（台灣資訊安全中心）、ZusoSecurity 三方聯手。獲得 Microsoft、Armorize Technologies、SyScan 等國際企業贊助，標誌著從社群聚會走向專業化的關鍵轉折。",
+     details:[{l:"時間",v:"2007/07/21-22"},{l:"場地",v:"台灣科技大學國際廳"},{l:"協辦",v:"TWISC、ZusoSecurity"},{l:"贊助",v:"Microsoft、Armorize、SyScan"},{l:"票價",v:"NT$2,000（學生 NT$1,000）"}]}
+  ]},
+  {year:2008,era:"成長",theme:"技術深化與國際視野",color:"#00ccff",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2008/"}],
+   events:[
+    {name:"HITCON 2008",type:"conference",
+     desc:"議題深度持續提升，開始涵蓋 APT（進階持續性威脅）、惡意程式分析等專業主題。國際講者比例增加，台灣資安社群的技術水平開始獲得國際認可。",
+     details:[{l:"主辦",v:"CHROOT Security Group"},{l:"關鍵人物",v:"YuMin Chang (Gasgas) 等創始成員持續推動"}],
+     highlight:"HITCON 共同創辦人 YuMin Chang（Gasgas）曾於 HITCON 2005、2008、2012、2016 擔任 Keynote 講者，是台灣資安圈最資深的推動者之一。後任趨勢科技 CyberSafety Solution 資深總監。"}
+  ]},
+  {year:2009,era:"成長",theme:"擴大影響力",color:"#00ccff",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2009/"}],
+   events:[
+    {name:"HITCON 2009",type:"conference",
+     desc:"會眾規模穩步成長，議程涵蓋網路入侵偵測、數位鑑識、行動裝置安全等多元主題。台灣資安社群開始受到亞太區域的矚目。",
+     details:[{l:"主辦",v:"CHROOT Security Group"}]}
+  ]},
+  {year:2010,era:"成長",theme:"雲端安全新紀元",color:"#00ccff",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2010/"},{t:"議程表",u:"https://hitcon.org/2010/sch.htm"}],
+   events:[
+    {name:"HITCON 2010",type:"conference",
+     desc:"邀請中國奇虎 360 副總裁等國際重量級講者來台，探討雲端查殺技術架構。議程同時涵蓋安全軟體設計、大規模威脅偵測等前沿議題。",
+     details:[{l:"場地",v:"國立台灣科技大學"},{l:"亮點議題",v:"雲端安全、360 雲查殺架構、安全軟體設計"},{l:"國際講者",v:"奇虎 360 副總裁等"}]}
+  ]},
+  {year:2011,era:"成長",theme:"技術縱深",color:"#00ccff",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2011/"}],
+   events:[
+    {name:"HITCON 2011",type:"conference",
+     desc:"CHROOT 成員持續以非營利精神推動年會。Wargame 競賽由 Zuan 等核心成員出題，涵蓋軟硬體逆向工程、密碼學等高難度挑戰。首次公開徵求主視覺設計與 CFP（論文徵稿），組織運作日趨成熟。",
+     details:[{l:"主辦",v:"CHROOT Security Group"},{l:"CFP",v:"首次公開論文徵稿（中英文）"},{l:"Wargame 出題",v:"Zuan 等成員"}]}
+  ]},
+  {year:2012,era:"成長",theme:"破解的藝術",color:"#00ccff",milestone:"破解 iCloud、悠遊卡、自然人憑證",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2012/"}],
+   events:[
+    {name:"HITCON 2012",type:"conference",
+     desc:"年會上成功展示破解 iCloud、AppStore、第二代悠遊卡及自然人憑證等台灣重要數位基礎設施的研究。同時舉辦首屆「駭客創意變裝大賽」及「My ShowTime!」展示空間，駭客文化多元面貌開始浮現。",
+     details:[{l:"亮點研究",v:"破解 iCloud、AppStore、悠遊卡、自然人憑證"},{l:"新活動",v:"駭客創意變裝大賽、My ShowTime!"},{l:"協辦",v:"XecureLab、Faya、台大密碼學實驗室、中國文化大學"}],
+     highlight:"2012 年是 HITCON 從「技術研討會」蛻變為「駭客文化嘉年華」的重要一年。破解悠遊卡與自然人憑證引起社會對數位安全的廣泛討論。"}
+  ]},
+  {year:2013,era:"轉型",theme:"Cyberwar: In Hack We Trust",color:"#ff6600",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2013/"}],
+   events:[
+    {name:"HITCON 2013",type:"conference",
+     desc:"以「Cyberwar: In Hack We Trust」為主題，正式將資安議題拉升至資訊戰層級——「戰爭不再只是飛機和槍砲，我們正面對沒有硝煙的資訊戰時代」。年會規模與技術深度已具國際水準。",
+     details:[{l:"主題",v:"Cyberwar: In Hack We Trust"},{l:"協辦",v:"XecureLab、Faya、台大密碼學實驗室"}]}
+  ]},
+  {year:2014,era:"轉型",theme:"雙軌並行 · 國際 CTF 元年",color:"#ff6600",milestone:"首闖 DEFCON CTF 決賽即獲亞軍",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2014/"},{t:"KKTIX 售票",u:"https://hitcon.kktix.cc/events/hitcon-x-ent"}],
+   events:[
+    {name:"HITCON 2014（PLG 社群場 + ENT 企業場）",type:"conference",
+     desc:"劃時代地分為 PLG 社群場與 ENT 企業場，正式開創「社群 + 企業」雙軌制。兩場需分開購票，透過 KKTIX 售票系統。",
+     details:[{l:"分軌",v:"PLG（社群）+ ENT（企業）"},{l:"售票",v:"首次透過 KKTIX"},{l:"場地",v:"台北"}]},
+    {name:"HITCON CTF Team 首戰 DEFCON",type:"ctf",
+     desc:"HITCON CTF 戰隊從 BCTF 等前哨賽出發，一路殺入 DEFCON 22 CTF 決賽，首次參賽即獲亞軍（第 2 名），震驚全球。成員包括 Orange Tsai、Angelboy 等頂尖好手，為台灣贏得國際聲譽。",
+     details:[{l:"成績",v:"DEFCON 22 CTF 🥈 亞軍"},{l:"核心成員",v:"Orange Tsai、Angelboy 等"},{l:"特殊成就",v:"首支奪得 first blood 的隊伍"}],
+     highlight:"HITCON CTF 戰隊首次參加 DEFCON CTF 決賽就奪亞軍，是台灣資安史里程碑。Orange Tsai 後成為國際知名漏洞研究員，在 Facebook、Apple、GitHub 等大廠發現重大漏洞。"}
+  ]},
+  {year:2015,era:"轉型",theme:"組織正式化",color:"#ff6600",milestone:"社團法人台灣駭客協會（HIT）正式成立",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2015/"},{t:"駭客協會",u:"https://hacker.org.tw"}],
+   events:[
+    {name:"台灣駭客協會（HIT）成立",type:"org",
+     desc:"社團法人正式立案，由 Allen Own（DEVCORE 執行長）等自第一屆即活躍的社群推動者擔任理監事。為 HITCON 提供永續營運的組織架構。",
+     details:[{l:"理事長",v:"Allen Own（DEVCORE CEO）"},{l:"定位",v:"非營利社團法人"},{l:"使命",v:"推廣資安、培育人才、國際交流"}]},
+    {name:"HITCON Community 2015",type:"conference",desc:"社群場正式獨立品牌化為 HITCON Community（CMT）。"},
+    {name:"HITCON Enterprise 2015",type:"enterprise",desc:"企業場深化產業鏈結，議題著重資安政策與人才培育。"},
+    {name:"HITCON CTF 2015（DEFCON 種子賽）",type:"ctf",
+     desc:"正式獲 DEFCON 授權成為種子賽（Qualifying Event），冠軍隊伍直接獲 DEFCON CTF 決賽資格。Orange Tsai 負責 Web 題目出題，獲國際好評。",
+     details:[{l:"地位",v:"DEFCON CTF 官方種子賽"},{l:"出題者",v:"Orange Tsai（Web）"}],
+     highlight:"HITCON CTF 成為 DEFCON CTF 官方種子賽，台灣舉辦的比賽正式進入全球最高等級資安競賽體系。"}
+  ]},
+  {year:2016,era:"國際化",theme:"The Fifth Domain",color:"#ff00ff",milestone:"Pacific 系列啟動：資安升級國安層級",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2016/"},{t:"Pacific",u:"https://hitcon.org/2016/pacific/"}],
+   events:[
+    {name:"HITCON Community 2016",type:"conference",desc:"社群場持續聚焦前沿駭客技術，不設主題限制。"},
+    {name:"HITCON Pacific 2016",type:"pacific",
+     desc:"全新國際品牌首登場，主題「The Fifth Domain: Cyber | Homeland Security」。邀請南韓、以色列、日本頂尖專家分享各國資安發展史與攻擊因應。",
+     details:[{l:"場地",v:"台北文創 Taipei New Horizon"},{l:"時間",v:"Dec 1-2"},{l:"國際講者",v:"南韓、以色列、日本專家"}]},
+    {name:"HITCON CTF 2016 + 戰隊征戰",type:"ctf",
+     desc:"CTF 決賽冠軍直入 2017 DEFCON CTF。HITCON 戰隊在 Boston Key Party CTF 2016 奪冠、PlaidCTF 2016 奪冠，CTFtime 全球排名前列。",
+     details:[{l:"Boston Key Party",v:"🥇 冠軍"},{l:"PlaidCTF",v:"🥇 冠軍"},{l:"CTFtime",v:"全球 Top 6"}]}
+  ]},
+  {year:2017,era:"國際化",theme:"Cyber Force Awakens（第 13 屆）",color:"#ff00ff",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2017/"},{t:"Pacific",u:"https://hitcon.org/2017/pacific/"}],
+   events:[
+    {name:"HITCON 2017（第 13 屆主會議）",type:"conference",
+     desc:"8/25-26 於中央研究院舉辦，約 1,000 人。1/3 與會者為大學生及應屆畢業生。議題涵蓋深度學習 URL 偵測（Neural Blacklisting by Trend Micro）、AV Self-Protection 攻擊面等。",
+     details:[{l:"場地",v:"中央研究院人文社會科學館"},{l:"規模",v:"約 1,000 人"},{l:"亮點議題",v:"Neural Blacklisting、AV 自我保護攻擊面"}]},
+    {name:"HITCON Pacific 2017",type:"pacific",
+     desc:"主題「Cyber Force Awakens」，邀請捷克國家網路安全局等國際講者，探討台灣在西太平洋的網路安全角色。",
+     details:[{l:"場地",v:"台北國際會議中心"},{l:"時間",v:"12/7-8"}]},
+    {name:"HITCON Community 2017",type:"conference",desc:"主題「Trust in the Untrusted World」，探討信任在資安中的核心角色。"},
+    {name:"HITCON CTF 2017 + 戰隊征戰",type:"ctf",
+     desc:"HITCON 戰隊 CTFtime 全球排名 #2。DEFCON 25 CTF 決賽亞軍。Boston Key Party、PlaidCTF 蟬聯冠軍。",
+     details:[{l:"DEFCON 25 CTF",v:"🥈 亞軍"},{l:"CTFtime",v:"全球 #2"},{l:"Boston Key Party",v:"🥇 蟬聯"},{l:"PlaidCTF",v:"🥇 蟬聯"}]}
+  ]},
+  {year:2018,era:"國際化",theme:"Blockchain · HITCON GIRLS · Defense",color:"#ff00ff",milestone:"Defense 攻防大賽 & HITCON GIRLS 主持年會",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2018/"}],
+   events:[
+    {name:"HITCON Community 2018（HITCON GIRLS 主持）",type:"conference",
+     desc:"由 HITCON GIRLS（女性駭客社群）擔任年會主持團隊。主題聚焦「Blockchain」，首次在台灣資安研討會引入數位貨幣——HITCON Token。與會者使用數位錢包參與互動，首次推出 HITCON Hackdoor 密室逃脫。",
+     details:[{l:"主辦團隊",v:"HITCON GIRLS"},{l:"主題",v:"Blockchain"},{l:"首創",v:"HITCON Token、Hackdoor 密室逃脫"}],
+     highlight:"HITCON GIRLS 是台灣少數專注女性參與資安的組織。HITCON Token 是台灣首次在研討會導入數位貨幣概念。"},
+    {name:"HITCON Pacific 2018",type:"pacific",desc:"國際產業交流場次。"},
+    {name:"HITCON Defense 2018",type:"defense",desc:"全新品牌「HITCON Defense」首度登場，為企業提供模擬真實攻防場景的演練平台。"},
+    {name:"HITCON CTF 2018",type:"ctf",desc:"持續作為 DEFCON CTF 官方種子賽。"}
+  ]},
+  {year:2019,era:"國際化",theme:"Security of Things · 駭客遊樂場",color:"#ff00ff",milestone:"HackDoor 獨立品牌 · DEFCON CTF 三度亞軍",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2019/"}],
+   events:[
+    {name:"HITCON Community 2019",type:"conference",
+     desc:"主題「Security of Things」。推出 Hack2Own 競賽及 Incredible Hacking Awards。設立 Community Track 鼓勵各社群上台。",
+     details:[{l:"主題",v:"Security of Things"},{l:"新活動",v:"Hack2Own、Incredible Hacking Awards"}]},
+    {name:"HITCON Defense 2019",type:"defense",desc:"企業攻防演練，模擬更複雜的真實世界場景。"},
+    {name:"HITCON Hackdoor 2019",type:"hackdoor",
+     desc:"密室逃脫獨立品牌化。挑戰 IP Cam、WiFi、印表機、門禁系統等 IoT 設備。",
+     details:[{l:"挑戰設備",v:"IP Cam、WiFi、印表機、門禁系統"}]},
+    {name:"HITCON CTF / DEFCON 27 CTF",type:"ctf",
+     desc:"HITCON 戰隊在 DEFCON 27 CTF 決賽三度獲亞軍，是首支取得決賽 first blood 的隊伍。",
+     details:[{l:"DEFCON 27 CTF",v:"🥈 亞軍（第三次）"},{l:"特殊成就",v:"決賽 first blood"}],
+     highlight:"HITCON 戰隊在 DEFCON 22（2014）、25（2017）、27（2019）三度亞軍，Angelboy 在 heap exploitation 領域享譽國際。"}
+  ]},
+  {year:2020,era:"韌性",theme:"We Are The One",color:"#ffcc00",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2020/"}],
+   events:[
+    {name:"HITCON 2020",type:"conference",
+     desc:"COVID-19 元年，堅持實體舉辦。主題「We Are The One」——「在舊秩序面臨全面挑戰之際，我們在最黑暗的路上尋找生存之道，透過社群與企業的智慧結合，建立全新彈性防禦思維」。",
+     details:[{l:"場地",v:"中央研究院"},{l:"時間",v:"9/11-12"},{l:"總協調",v:"Sean Chen、Mars Cheng（副）"},{l:"協辦",v:"TWCERT/CC、資安處"}],
+     highlight:"HITCON 2020 是疫情期間台灣少數堅持實體舉辦的大型國際資安研討會，展現台灣社群的韌性。"},
+    {name:"HITCON CTF 2020",type:"ctf",desc:"國際 CTF 競賽持續線上舉辦。"},
+    {name:"ZeroDay 漏洞通報平台",type:"platform",
+     desc:"由 Allen Own 創辦的公益漏洞通報平台（zeroday.hitcon.org）持續運作，提供白帽駭客合法通報漏洞的管道。",
+     details:[{l:"創辦人",v:"Allen Own"},{l:"網址",v:"zeroday.hitcon.org"}]}
+  ]},
+  {year:2021,era:"韌性",theme:"Work from Home, Hack into Home",color:"#ffcc00",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2021/"}],
+   events:[
+    {name:"HITCON 2021",type:"conference",
+     desc:"主題「Work from Home, Hack into Home」——居家辦公帶來全新攻擊面，家用智慧裝置的資安風險成為焦點。HITCON 宣示「不再僅是資安研討會，而是鏈結全球大眾生活的橋樑」。",
+     details:[{l:"總協調",v:"Mars Cheng"},{l:"焦點",v:"居家 IoT 安全、遠端辦公威脅"},{l:"協辦",v:"TWCERT/CC、104 資訊"}]},
+    {name:"HITCON Defense 2021",type:"defense",desc:"模擬遠端工作環境下的資安事件應變。"},
+    {name:"HITCON CTF 2021",type:"ctf",desc:"HITCON ⚔️ Balsn 聯合戰隊 DEFCON CTF 決賽第 3 名。",
+     details:[{l:"DEFCON CTF",v:"HITCON ⚔️ Balsn 第 3 名"}]}
+  ]},
+  {year:2022,era:"韌性",theme:"PEACE — 守護企業與公民",color:"#ffcc00",milestone:"社群 × 企業首次合一：HITCON PEACE",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2022/"},{t:"活動介紹",u:"https://hitcon.org/2022/event/"}],
+   events:[
+    {name:"HITCON PEACE 2022",type:"conference",
+     desc:"首次合併社群場與企業場——Protect Enterprise And Citizens Ever-after。在 ProxyLogon、Log4Shell、Spring4Shell 等核彈級漏洞背景下，主張「從駭客身上學習，走向和平」。設有 Village、Workshop、資安沙龍、Lightning Talk、區塊鏈 NFT 活動等。",
+     details:[{l:"全名",v:"Protect Enterprise And Citizens Ever-after"},{l:"總協調",v:"Mars Cheng"},{l:"執行",v:"台灣駭客協會、工研院"},{l:"協辦",v:"中研院資訊所"},{l:"活動",v:"Village、Workshop、資安沙龍、Lightning Talk"}]},
+    {name:"HITCON CTF 2022",type:"ctf",desc:"HITCON ⚔️ Balsn 聯合戰隊 DEFCON 30 CTF 決賽第 5 名。",
+     details:[{l:"DEFCON 30 CTF",v:"第 5 名"}]}
+  ]},
+  {year:2023,era:"全面",theme:"生態系全面開花",color:"#ff3366",milestone:"六大品牌線同步・CISO Summit 誕生",
+   links:[{t:"CMT 社群場",u:"https://hitcon.org/2023/CMT/"},{t:"Carnival",u:"https://hitcon.org/2023/"}],
+   events:[
+    {name:"HITCON Carnival 2023",type:"conference",desc:"嘉年華形式，融合技術與社群活動。"},
+    {name:"HITCON Community 2023",type:"conference",
+     desc:"8/18-19 於中研院。不設主題限制，回歸最原始純粹的技術分享精神。",
+     details:[{l:"時間",v:"8/18-19"},{l:"場地",v:"中研院人文社會科學館"},{l:"主辦",v:"台灣駭客協會、CHROOT、中研院資訊所"}]},
+    {name:"HITCON Enterprise 2023",type:"enterprise",desc:"企業場回歸獨立舉辦。"},
+    {name:"HITCON CISO Summit 2023",type:"summit",
+     desc:"全新高峰會品牌，專為 CISO 層級設計的閉門戰略對話。",
+     details:[{l:"定位",v:"資安長閉門高峰會"},{l:"焦點",v:"資安治理、風險管理"}]},
+    {name:"HITCON Cyber Range 2023",type:"defense",desc:"資安攻防靶場，為企業團隊提供實戰環境。"},
+    {name:"HITCON CTF 2023",type:"ctf",desc:"國際 CTF 競賽持續舉辦。"}
+  ]},
+  {year:2024,era:"全面",theme:"深化與延伸",color:"#ff3366",
+   links:[{t:"Community",u:"https://hitcon.org/2024/"},{t:"CTF",u:"https://ctf2024.hitcon.org/"}],
+   events:[
+    {name:"HITCON Community 2024",type:"conference",desc:"社群場持續聚焦前沿駭客技術。"},
+    {name:"HITCON Enterprise 2024",type:"enterprise",desc:"企業場產業交流。"},
+    {name:"HITCON CISO Summit 2024",type:"summit",desc:"第二屆資安長高峰會。"},
+    {name:"HITCON CyberRange 2024",type:"defense",desc:"攻防靶場持續進化。"},
+    {name:"HITCON CTF 2024",type:"ctf",desc:"國際 CTF 競賽。"}
+  ]},
+  {year:2025,era:"全面",theme:"Perimeter Security is Dead, Long Live Resilience",color:"#ff3366",milestone:"AI × 資安時代，韌性為王",
+   links:[{t:"官方頁面",u:"https://hitcon.org/2025/"},{t:"CFP",u:"https://cfp2025.hitcon.org/"},{t:"議程表",u:"https://hitcon.org/2025/zh-TW/agenda/"}],
+   events:[
+    {name:"HITCON 2025",type:"conference",
+     desc:"以「資安韌性」為核心，呼應歐盟 Cyber Resilience Act。超過千人參加，40+ 場高技術演講。涵蓋 AI × 資安、漏洞研究、紅隊實戰、藍隊防禦、開源安全等面向。",
+     details:[{l:"場地",v:"中央研究院"},{l:"時間",v:"8/15-16"},{l:"規模",v:"1,000+ 人"},{l:"總召",v:"郭杰穎 Mouse Kuo"},{l:"顧問",v:"黃一晉 Denny Huang"},{l:"貴賓",v:"國安會諮委李育杰"}],
+     highlight:"Keynote：DARPA AIxCC 冠軍 Team Atlanta 的 Andrew Chin 分享「Atlantis」系統，結合 LLM 與模糊測試發現 43 個漏洞。APT1 報告作者 Visi Stark 談威脅情報演進。首次揭露 Copilot Agent、Claude Code、Devin 的 Prompt Injection 攻擊。Resilience 2.0 框架由 Shin Adachi 睽違七年重返 HITCON 發表。"},
+    {name:"Call for Academy（首屆）",type:"conference",
+     desc:"首次舉辦學術徵集，成大、陽明交大、北科大、輔大等 10+ 校展示研究成果。",
+     details:[{l:"參與學校",v:"成大、陽明交大、北科大、輔大、元智、逢甲等"}]},
+    {name:"社群 Village 與 Community",type:"conference",
+     desc:"Car Hacking Village、HITCON GIRLS、Re:CTF、Badge 競賽、資安桌遊。Community 攤位含 NISRA、SITCON、SCIST、BSides Tokyo。",
+     details:[{l:"Village",v:"Car Hacking、HITCON GIRLS、逢甲黑客社"},{l:"Community",v:"NISRA、SITCON、SCIST、BSides Tokyo"}]},
+    {name:"HITCON CISO Summit 2025",type:"summit",desc:"資安長高峰會。"},
+    {name:"HITCON CyberRange × CTF 2025",type:"ctf",desc:"攻防靶場結合 CTF 的全新形式。"}
+  ]},
+  {year:2026,era:"未來",theme:"持續前行",color:"#00ffcc",
+   links:[{t:"KKTIX 售票",u:"https://hitcon.kktix.cc/events/hitcon-2026"},{t:"Blog",u:"https://blog.hitcon.org/2026/"}],
+   events:[
+    {name:"HITCON 2026",type:"conference",
+     desc:"預計 8/21-22 於中央研究院人文社會科學館。首次採邀請 + 審查的混合報名制。",
+     details:[{l:"場地",v:"中央研究院"},{l:"時間",v:"2026/08/21-22"},{l:"主辦",v:"台灣駭客協會、CHROOT、中研院資訊所"}]},
+    {name:"HITCON CISO Summit 2026",type:"summit",
+     desc:"以邀請 + 申請審核制舉辦。設有 4 場 Keynote、閉門圓桌、深度贊助活動及 Gala Dinner。",
+     details:[{l:"形式",v:"閉門高峰會 + Gala Dinner"},{l:"對象",v:"CISO 及資安決策者"}]},
+    {name:"HITCON Cyber Range 2026",type:"defense",
+     desc:"企業藍隊競賽，模擬複雜網路攻擊情境，參賽者扮演企業內部資安團隊執行調查與應變。",
+     details:[{l:"時間",v:"2026/10/02"},{l:"形式",v:"擬真 Cyber Range 環境"}]},
+    {name:"HITCON Training 2026",type:"conference",
+     desc:"8/12 起於台北恆逸教育訓練中心。課程涵蓋 Web 安全、滲透測試、逆向工程、AI 安全等。",
+     details:[{l:"時間",v:"8/12 起"},{l:"場地",v:"台北恆逸教育訓練中心"}]}
+  ]}
+];
+
+const ERA_META={"起源":{range:"2005–2007",sub:"從地下到檯面"},"成長":{range:"2008–2012",sub:"技術深耕"},"轉型":{range:"2013–2015",sub:"組織化與雙軌制"},"國際化":{range:"2016–2019",sub:"走向世界舞台"},"韌性":{range:"2020–2022",sub:"疫情與蛻變"},"全面":{range:"2023–2025",sub:"生態系全面開花"},"未來":{range:"2026–",sub:"下一章"}};
+const TYPE_ICON={conference:"🎤",ctf:"🏴",enterprise:"🏢",pacific:"🌏",defense:"⚔️",hackdoor:"🚪",summit:"👔",org:"🏛️",platform:"🛡️"};
+const TYPE_LABEL={conference:"研討會",ctf:"CTF 競賽",enterprise:"企業場",pacific:"國際場",defense:"攻防演練",hackdoor:"密室逃脫",summit:"高峰會",org:"組織里程碑",platform:"平台"};
+
+let currentFilter="all",openYear=null;
+
+// Generate poster SVG for a year
+function posterSVG(y){
+  const c=y.color;
+  const seed=y.year*7+3;
+  // Generate procedural pattern based on year
+  let shapes='';
+  for(let i=0;i<12;i++){
+    const x=((seed*i*13+7)%140)+10;
+    const yy=((seed*i*17+11)%80)+5;
+    const r=((seed*i*19+3)%8)+2;
+    const o=((seed*i*23+5)%30+10)/100;
+    shapes+=`<circle cx="${x}" cy="${yy}" r="${r}" fill="${c}" opacity="${o}"/>`;
+  }
+  for(let i=0;i<4;i++){
+    const x1=((seed*i*29+13)%160);
+    const y1=((seed*i*31+17)%100);
+    const x2=((seed*i*37+19)%160);
+    const y2=((seed*i*41+23)%100);
+    shapes+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="0.5" opacity="0.15"/>`;
+  }
+  return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="g${y.year}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c}" stop-opacity="0.15"/><stop offset="100%" stop-color="${c}" stop-opacity="0.05"/></linearGradient></defs>
+    <rect width="160" height="100" fill="url(#g${y.year})"/>
+    ${shapes}
+    <rect x="0" y="0" width="160" height="100" fill="none" stroke="${c}" stroke-width="0.5" opacity="0.2"/>
+  </svg>`;
+}
+
+function buildFilters(){
+  const f=document.getElementById("filters");
+  const types=[...new Set(DATA.flatMap(y=>y.events.map(e=>e.type)))];
+  let html=`<button class="active" data-type="all">全部</button>`;
+  types.forEach(t=>{html+=`<button data-type="${t}">${TYPE_ICON[t]} ${TYPE_LABEL[t]}</button>`});
+  f.innerHTML=html;
+  f.querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      currentFilter=btn.dataset.type;
+      f.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      openYear=null;render();
+    });
+  });
+}
+
+function render(){
+  const el=document.getElementById("timeline");
+  const filtered=currentFilter==="all"?DATA:DATA.map(y=>({...y,events:y.events.filter(e=>e.type===currentFilter)})).filter(y=>y.events.length);
+  let html="",prevEra=null;
+  filtered.forEach((y,idx)=>{
+    const newEra=y.era!==prevEra;
+    if(newEra)prevEra=y.era;
+    const isOpen=openYear===y.year;
+    if(newEra){
+      html+=`<div class="era-divider${idx===0?" first":""}" id="era-${y.era}">
+        <div class="era-label" style="color:${y.color};border-color:${y.color}33;background:${y.color}0a">${y.era} · ${ERA_META[y.era].sub}</div>
+        <div class="era-line" style="background:linear-gradient(90deg,${y.color}44,transparent)"></div>
+      </div>`;
+    }
+    html+=`<div class="year-block${isOpen?" open":""}" data-year="${y.year}" onclick="toggleYear(${y.year})" style="${isOpen?`border-color:${y.color}33`:''}">
+      <div class="year-header">
+        <div class="year-poster">${posterSVG(y)}<div class="poster-year" style="color:${y.color}">${y.year}</div></div>
+        <div class="year-info">
+          <div class="year-info-top">
+            <span class="year-label" style="color:${isOpen?y.color:'#aaa'}">${y.theme}</span>
+            <span class="event-count-badge">${y.events.length} 個活動</span>
+          </div>
+          <div class="year-meta">${ERA_META[y.era].range} · ${y.era}</div>
+          ${y.milestone?`<div class="milestone-badge" style="color:${y.color}"><span class="milestone-diamond" style="background:${y.color}"></span>${y.milestone}</div>`:''}
+        </div>
+      </div>
+      <div class="year-body"><div class="year-body-inner">
+        ${y.links?`<div class="official-links">${y.links.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${l.t} ↗</a>`).join('')}</div>`:''}
+        ${y.events.map(ev=>`
+          <div class="event-item" style="border-left-color:${y.color}66">
+            <div class="event-name"><span>${TYPE_ICON[ev.type]||""}</span>${ev.name}<span class="event-type-tag">${TYPE_LABEL[ev.type]||ev.type}</span></div>
+            <div class="event-desc">${ev.desc}</div>
+            ${ev.details?`<div class="event-details">${ev.details.map(d=>`<div class="detail-chip"><span class="label">${d.l}</span>${d.v}</div>`).join('')}</div>`:''}
+            ${ev.highlight?`<div class="highlight-box">${ev.highlight}</div>`:''}
+          </div>`).join('')}
+      </div></div>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function toggleYear(yr){
+  openYear=openYear===yr?null:yr;
+  render();
+  if(openYear!==null){
+    setTimeout(()=>{
+      const row=document.querySelector(`.year-block[data-year="${yr}"]`);
+      if(row)row.scrollIntoView({behavior:"smooth",block:"nearest"});
+    },50);
+  }
+}
+
+buildFilters();render();
+</script>
+</body>
+</html>
